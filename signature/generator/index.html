@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EthorX Gmail 簽名檔生成器</title>
+  <style>
+    :root {
+      --brand: #CEFF71;
+      --paper: #eceae6;
+      --ink: #111111;
+      --muted: #3b3b3b;
+      --frame: #111111;
+      --panel: #ffffff;
+      --shadow: #111111;
+
+      --r: 14px;
+      --gap: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--ui);
+      padding: 28px 18px 40px;
+    }
+
+    .shell {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 18px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--frame);
+      border-radius: 999px;
+      background: #fff;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .pixel-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--brand);
+      outline: 1px solid var(--frame);
+      box-shadow: 2px 2px 0 var(--shadow);
+      flex: 0 0 auto;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      max-width: 56ch;
+    }
+
+	    .grid {
+	      display: grid;
+	      grid-template-columns: 380px 1fr;
+	      gap: var(--gap);
+	      align-items: stretch;
+	    }
+
+	    .panel {
+	      display: flex;
+	      flex-direction: column;
+	      background: var(--panel);
+	      border: 1px solid var(--frame);
+	      border-radius: var(--r);
+	      box-shadow: 6px 6px 0 var(--shadow);
+	      overflow: hidden;
+	    }
+
+    .panel .hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--frame);
+      background:
+        linear-gradient(0deg, rgba(0,0,0,0.03), rgba(0,0,0,0.03)),
+        #fff;
+    }
+
+    .panel .hd h2 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+	    .panel .bd {
+	      padding: 14px;
+	      flex: 1;
+	      display: flex;
+	      flex-direction: column;
+	    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .row { margin: 0; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .span-2 {
+      grid-column: 1 / -1;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+	    input[type="url"] {
+	      width: 100%;
+	      height: 40px;
+	      padding: 0 12px;
+	      border: 1px solid var(--frame);
+	      border-radius: 10px;
+	      background: #fff;
+	      font-size: 14px;
+	      color: var(--ink);
+	      outline: none;
+	    }
+
+	    input:focus {
+	      box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.14);
+	    }
+
+    .mini {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+	    .btn-row {
+	      display: flex;
+	      gap: 10px;
+	      flex-wrap: wrap;
+	      margin-top: 14px;
+	    }
+
+	    .btn-row.split {
+	      justify-content: space-between;
+	      gap: 18px;
+	      flex-wrap: nowrap;
+	    }
+
+	    .btn-row.split button {
+	      flex: 1 1 0;
+	    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--frame);
+      border-radius: 12px;
+      background: #fff;
+      height: 40px;
+      padding: 0 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+
+    button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+
+    .btn-primary {
+      background: var(--brand);
+    }
+
+    .btn-ghost {
+      background: #fff;
+    }
+
+	    .preview-wrap {
+	      flex: 1;
+	      border: 1px solid var(--frame);
+	      border-radius: 12px;
+	      overflow: hidden;
+	      background: #fff;
+	    }
+
+	    iframe {
+	      width: 100%;
+	      height: 100%;
+	      min-height: 460px;
+	      border: 0;
+	      display: block;
+	      background: #fff;
+	    }
+
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      padding: 12px;
+      border: 1px solid var(--frame);
+      border-radius: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.35;
+      resize: vertical;
+      outline: none;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .warn {
+      border: 1px solid var(--frame);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fff;
+      box-shadow: 3px 3px 0 var(--shadow);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+	    @media (max-width: 980px) {
+	      .grid { grid-template-columns: 1fr; }
+	      iframe { min-height: 540px; }
+	    }
+	  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top">
+      <div class="brand">
+	        <h1>簽名檔生成器</h1>
+	        <span class="tag"><span class="pixel-dot" aria-hidden="true"></span> EthorX Gmail</span>
+      </div>
+      <p class="hint">這頁只負責產出簽名 HTML。輸出的簽名樣式沿用現有模板，不會被這個 UI 影響。</p>
+    </div>
+
+    <div class="grid">
+      <section class="panel" aria-label="Form panel">
+        <div class="hd">
+	          <h2>欄位</h2>
+	          <div class="status" id="status">準備中</div>
+        </div>
+        <div class="bd">
+	          <div class="form-grid" aria-label="Fields grid">
+		            <div class="row">
+		              <label for="name">姓名</label>
+		              <input id="name" type="text" autocomplete="name" placeholder="哈基米" />
+		            </div>
+	            <div class="row">
+	              <label for="title">職稱</label>
+	              <input id="title" type="text" autocomplete="organization-title" placeholder="吉祥物" />
+	            </div>
+	            <div class="row">
+		              <label for="phone">手機</label>
+		              <input id="phone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="0912-345-678" />
+	            </div>
+	            <div class="row">
+		              <label for="email">電子郵件</label>
+		              <input id="email" type="email" autocomplete="email" placeholder="name@ethorx.com" />
+	            </div>
+		            <div class="row span-2">
+		              <label for="line">LINE (選填)</label>
+		              <input id="line" type="text" placeholder="ethorx.team" />
+		            </div>
+		          </div>
+
+	          <div class="btn-row split">
+	            <button class="btn-primary" id="copyRichBtn" type="button">複製簽名</button>
+	            <button class="btn-ghost" id="resetBtn" type="button">重設</button>
+		          </div>
+
+	        </div>
+	      </section>
+
+      <section class="panel" aria-label="Preview panel">
+        <div class="hd">
+	          <h2>預覽</h2>
+	          <div class="status" id="templateState">模板：未載入</div>
+	        </div>
+		        <div class="bd">
+		          <div class="preview-wrap">
+		            <iframe id="preview" title="Signature preview"></iframe>
+		          </div>
+		        </div>
+		      </section>
+	    </div>
+	  </div>
+
+  <script>
+    const TEMPLATE_URL = new URL('../gmail-signature-template.html', window.location.href).href;
+
+	    const FIXED = {
+	      company_name: '伊索斯科技有限公司',
+	      tax_id: '60631239',
+	      website: 'ethorx.com',
+	      banner_url: 'https://otlex.io/',
+	      instagram_url: 'https://www.instagram.com/ethorx.ai/',
+	      linkedin_url: 'https://www.linkedin.com/company/ethorx',
+	      threads_url: 'https://www.threads.com/@ethorx.ai'
+	    };
+
+    const el = (id) => document.getElementById(id);
+    const statusEl = el('status');
+    const templateStateEl = el('templateState');
+    const previewEl = el('preview');
+    let currentSignatureHtml = '';
+
+	    const defaults = {
+	      name: '',
+	      title: '',
+	      phone: '',
+	      email: '',
+	      line: ''
+	    };
+
+	    function onlyDigits(s) {
+	      return String(s ?? '').replaceAll(/\D+/g, '');
+	    }
+
+	    function formatMobileTaiwan(input) {
+	      const d = onlyDigits(input);
+	      if (!d) return '';
+	      const a = d.slice(0, 4);
+	      const b = d.slice(4, 7);
+	      const c = d.slice(7, 10);
+	      if (d.length <= 4) return a;
+	      if (d.length <= 7) return `${a}-${b}`;
+	      return `${a}-${b}-${c}`;
+	    }
+
+	    function escapeText(s) {
+	      return String(s ?? '')
+	        .replaceAll('&', '&amp;')
+	        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function sanitizeUrl(s) {
+      const raw = String(s ?? '').trim();
+      if (!raw) return '';
+      try {
+        const u = new URL(raw);
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+        return u.href;
+      } catch {
+        return '';
+      }
+    }
+
+    function replaceInTextNodes(doc, map) {
+      const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+
+      for (const n of nodes) {
+        let t = n.nodeValue;
+        if (!t || t.indexOf('{{') === -1) continue;
+        for (const [k, v] of Object.entries(map)) {
+          t = t.replaceAll('{{' + k + '}}', v);
+        }
+        n.nodeValue = t;
+      }
+    }
+
+    function replaceInAttrs(doc, map) {
+      const elems = doc.body.querySelectorAll('*');
+      for (const el of elems) {
+        for (const attr of ['href', 'src', 'alt']) {
+          if (!el.hasAttribute(attr)) continue;
+          let v = el.getAttribute(attr);
+          if (!v || v.indexOf('{{') === -1) continue;
+          for (const [k, val] of Object.entries(map)) {
+            v = v.replaceAll('{{' + k + '}}', val);
+          }
+          el.setAttribute(attr, v);
+        }
+      }
+    }
+
+    function removeLineRowIfEmpty(doc, lineValue) {
+      if (lineValue.trim()) return;
+      const spans = Array.from(doc.body.querySelectorAll('span'));
+      for (const s of spans) {
+        if (s.textContent.trim() === 'LINE:') {
+          const row = s.closest('div');
+          if (row) row.remove();
+        }
+      }
+    }
+
+    function removeSocialIfEmpty(doc, label, urlValue) {
+      if (urlValue) return;
+      const img = doc.body.querySelector('img[alt="' + label + '"]');
+      if (!img) return;
+      const td = img.closest('td');
+      if (td) td.remove();
+    }
+
+    function absolutizeImages(doc, baseUrl) {
+      for (const img of doc.body.querySelectorAll('img[src]')) {
+        const raw = img.getAttribute('src');
+        if (!raw) continue;
+        try {
+          img.setAttribute('src', new URL(raw, baseUrl).href);
+        } catch {}
+      }
+    }
+
+    function buildOutputHtml(doc) {
+      const tables = Array.from(doc.body.children).filter((n) => n.tagName === 'TABLE');
+      return tables.map((t) => t.outerHTML).join('\n');
+    }
+
+	    function buildPreviewHtml(signatureHtml) {
+	      return [
+	        '<!doctype html>',
+	        '<html><head><meta charset="utf-8"></head>',
+	        '<body style="margin:0; padding:26px 22px 40px; background:#eceae6; -webkit-text-size-adjust:none;">',
+	        '<div style="overflow-x:auto; overflow-y:hidden; padding-bottom:16px;">',
+	        '<div style="text-align:center;">',
+	        '<div style="display:inline-block; text-align:left;">',
+	        signatureHtml,
+	        '</div>',
+	        '</div>',
+	        '</div>',
+	        '</body></html>'
+	      ].join('');
+	    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function copyRichHtml(html) {
+      try {
+        if (!('ClipboardItem' in window) || !navigator.clipboard || !navigator.clipboard.write) {
+          return false;
+        }
+        const item = new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([html], { type: 'text/plain' })
+        });
+        await navigator.clipboard.write([item]);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function copyRichLegacy(html) {
+      // Fallback for browsers/environments that block ClipboardItem.
+      // Creates an offscreen container, selects its DOM range, and uses execCommand('copy').
+      const host = document.createElement('div');
+      host.style.position = 'fixed';
+      host.style.left = '-9999px';
+      host.style.top = '0';
+      host.style.width = '1px';
+      host.style.height = '1px';
+      host.style.overflow = 'hidden';
+      host.contentEditable = 'true';
+      host.innerHTML = html;
+      document.body.appendChild(host);
+
+      const sel = window.getSelection();
+      if (!sel) {
+        host.remove();
+        return false;
+      }
+      sel.removeAllRanges();
+      const range = document.createRange();
+      range.selectNodeContents(host);
+      sel.addRange(range);
+
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      sel.removeAllRanges();
+      host.remove();
+      return ok;
+    }
+
+    let templateHtml = '';
+
+    async function loadTemplate() {
+      templateStateEl.textContent = '模板：載入中';
+      const res = await fetch(TEMPLATE_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Template fetch failed: ' + res.status);
+      templateHtml = await res.text();
+      templateStateEl.textContent = '模板：已載入';
+    }
+
+	    function render() {
+	      if (!templateHtml) return;
+
+	      const rawTitle = el('title').value;
+	      const normalizedTitle = rawTitle.trim();
+
+	      const state = {
+	        name: el('name').value,
+	        // Keep a one-line slot even when title is empty (so company/tax doesn't jump up).
+	        title: normalizedTitle ? rawTitle : '\u00A0',
+	        phone: el('phone').value,
+	        email: el('email').value,
+	        line: el('line').value,
+	        instagram_url: FIXED.instagram_url,
+        linkedin_url: FIXED.linkedin_url,
+        threads_url: FIXED.threads_url,
+        company_name: FIXED.company_name,
+        tax_id: FIXED.tax_id,
+        website: FIXED.website,
+        banner_url: FIXED.banner_url
+      };
+
+      const doc = new DOMParser().parseFromString(templateHtml, 'text/html');
+
+      // text replacements should be HTML-escaped, but href/src replacements should be raw URLs.
+      const safeText = {
+        name: escapeText(state.name),
+        title: escapeText(state.title),
+        phone: escapeText(state.phone),
+        email: escapeText(state.email),
+        line: escapeText(state.line),
+        company_name: escapeText(state.company_name),
+        tax_id: escapeText(state.tax_id),
+        website: escapeText(state.website)
+      };
+
+      // Replace text placeholders first (safe).
+      replaceInTextNodes(doc, safeText);
+      // Replace href placeholders (raw, but sanitized).
+      replaceInAttrs(doc, {
+        instagram_url: state.instagram_url,
+        linkedin_url: state.linkedin_url,
+        threads_url: state.threads_url,
+        banner_url: state.banner_url
+      });
+
+      removeLineRowIfEmpty(doc, state.line);
+      // Social links are fixed to official accounts.
+
+      // Convert relative asset paths in template to absolute URLs (needed when pasting into Gmail).
+      absolutizeImages(doc, TEMPLATE_URL);
+
+      const signatureHtml = buildOutputHtml(doc);
+      currentSignatureHtml = signatureHtml;
+      previewEl.srcdoc = buildPreviewHtml(signatureHtml);
+
+      statusEl.textContent = '已更新';
+    }
+
+    function resetForm() {
+      el('name').value = defaults.name;
+      el('title').value = defaults.title;
+      el('phone').value = defaults.phone;
+      el('email').value = defaults.email;
+      el('line').value = defaults.line;
+      render();
+    }
+
+	    function bind() {
+	      const inputs = document.querySelectorAll('input');
+	      for (const i of inputs) {
+	        if (i.id === 'phone') continue;
+	        i.addEventListener('input', () => render());
+	      }
+
+	      el('phone').addEventListener('input', (e) => {
+	        const next = formatMobileTaiwan(e.target.value);
+	        if (next !== e.target.value) e.target.value = next;
+	        render();
+	      });
+
+	      el('copyRichBtn').addEventListener('click', async () => {
+	        const html = currentSignatureHtml;
+	        const ok = (await copyRichHtml(html)) || copyRichLegacy(html);
+        statusEl.textContent = ok ? '已複製簽名（可貼進 Gmail）' : '複製失敗（瀏覽器限制）';
+      });
+
+      el('resetBtn').addEventListener('click', () => {
+        resetForm();
+        statusEl.textContent = '已重設';
+      });
+    }
+
+	    (async function main() {
+	      bind();
+	      try {
+	        await loadTemplate();
+	        render();
+	      } catch (e) {
+	        templateStateEl.textContent = '模板：載入失敗';
+	        statusEl.textContent = '錯誤：' + (e && e.message ? e.message : String(e));
+	      }
+	    })();
+	  </script>
+</body>
+</html>

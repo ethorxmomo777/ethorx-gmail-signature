@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EthorX Signature Preview</title>
+  <style>
+    :root {
+      --bg: #f4f4f4;
+      --panel: #ffffff;
+      --ink: #111111;
+      --muted: #666666;
+      --line: #222222;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #eceae6;
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      padding: 40px 24px;
+    }
+
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .preview-stack {
+      width: 552px;
+    }
+
+    .signature-shell,
+    .banner-shell {
+      display: block;
+      width: 100%;
+    }
+
+    .signature-shell {
+      padding: 54px 18px 15px;
+    }
+
+    .banner-shell {
+      width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .signature-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+    }
+
+    .header-logo svg {
+      width: 144px;
+      height: auto;
+      display: block;
+    }
+
+    .social-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .social-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+    }
+
+    .social-chip img {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+
+    .header-divider {
+      margin: 18px 0 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    table.signature-body {
+      border-collapse: collapse;
+      width: 516px;
+      table-layout: fixed;
+    }
+
+    .main-col {
+      width: 228px;
+      padding-top: 2px;
+      padding-right: 18px;
+      vertical-align: top;
+    }
+
+    .contact-col {
+      padding-top: 9px;
+      vertical-align: top;
+    }
+
+    .name {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+
+    .title {
+      margin: 6px 0 0;
+      font-size: 14px;
+      line-height: 1.38;
+      color: #333333;
+      font-weight: 600;
+      min-height: 19px;
+    }
+
+    .meta-block {
+      margin-top: 16px;
+    }
+
+    .brand-name {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #2f2f2f;
+      font-weight: 600;
+    }
+
+    .brand-tax {
+      margin-top: 2px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .contact-list {
+      margin-top: 2px;
+    }
+
+    .contact-item {
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 0 0 6px;
+    }
+
+    .field-label {
+      display: inline-block;
+      min-width: 58px;
+      color: var(--ink);
+      font-weight: 700;
+      margin-right: 6px;
+      letter-spacing: 0.01em;
+    }
+
+    .banner-shell {
+      margin-top: 12px;
+      padding: 10px 16px;
+    }
+
+    table.banner {
+      border-collapse: collapse;
+      width: 488px;
+      table-layout: fixed;
+    }
+
+    .banner-copy {
+      width: 64%;
+      padding-right: 16px;
+      vertical-align: middle;
+    }
+
+    .banner-visual {
+      width: 36%;
+      vertical-align: middle;
+    }
+
+    .banner-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .banner-text {
+      margin: 7px 0 0;
+      max-width: 250px;
+      font-size: 12px;
+      line-height: 1.48;
+      color: #2f2f2f;
+    }
+
+    .banner-cta {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 10px;
+      background: #CEFF71;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .banner-visual-box {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+    }
+
+    .banner-visual-box img {
+      display: block;
+      width: 148px;
+      max-width: 100%;
+      height: auto;
+    }
+
+    @media (max-width: 820px) {
+      .signature-shell,
+      .banner-shell,
+      .preview-stack {
+        width: 100%;
+      }
+
+      table.signature-body,
+      table.banner {
+        width: 100%;
+      }
+
+      .main-col {
+        width: 196px;
+        padding-right: 14px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      body {
+        padding: 16px;
+      }
+
+      .signature-header {
+        display: block;
+      }
+
+      .social-row {
+        justify-content: flex-start;
+        margin-top: 10px;
+      }
+
+      table.signature-body,
+      tbody,
+      tr,
+      .main-col,
+      .contact-col,
+      .banner-copy,
+      .banner-visual {
+        display: block;
+        width: 100%;
+      }
+
+      .main-col {
+        padding-right: 0;
+      }
+
+      .banner-copy {
+        padding-right: 0;
+        padding-bottom: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="preview-stack">
+      <div class="signature-shell">
+        <div class="signature-header">
+          <div class="header-logo" aria-label="EthorX logo area">
+            <svg width="206" height="37" viewBox="0 0 206 37" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M95.9503 12.7347H82.8833H79.1114L82.3804 3.60129H69.3135L66.0445 12.7347L64.7512 16.336L58.9048 32.6629H71.9807L77.8272 16.336H81.5901L75.7437 32.6629H88.8196L94.6571 16.336H94.6661L95.9503 12.7347Z" fill="#111111"/>
+              <path d="M152.125 16.336H154.936H155.313L156.597 12.7347H156.229H153.418H147.024H133.957L132.663 16.336L126.817 32.6629H139.893L145.739 16.336H152.125Z" fill="#111111"/>
+              <path d="M18.9134 7.20256L15.6444 16.336H27.2745L25.9902 19.9372H14.3512L13.067 23.5385L11.0822 29.0617H26.5919L25.2987 32.6629H3.26899L1.97576 29.0617L0 23.5385V23.5295L1.28424 19.9283L2.57747 16.336L5.84646 7.20256L7.1307 3.60129H31.8277L30.5435 7.20256H18.9134Z" fill="#111111"/>
+              <path d="M124.895 16.336L123.602 12.7347H99.8119L98.5186 16.336L97.2254 19.9372L95.9412 23.5385L95.995 23.6912L97.9259 29.0706L99.2101 32.6719H122.892L124.177 29.0706L126.808 21.7154L124.886 16.336H124.895ZM114.388 19.9283L111.119 29.0617H107.032L109.017 23.5295L110.301 19.9283L111.595 16.327H115.681L114.388 19.9283Z" fill="#111111"/>
+              <path d="M43.422 29.0617H39.6501L41.6348 23.5385L42.9191 19.9372L44.2123 16.336H61.0602L62.3534 12.7347H45.4966L47.4813 7.20256L48.7655 3.60129H35.6986L34.4053 7.20256L31.1453 16.336L29.8521 19.9372L28.5679 23.5295V23.5385L31.8369 32.6629H35.6177H38.3659H42.1378H44.1315H55.2047L58.4737 23.5385H45.4067L43.422 29.0617Z" fill="#111111"/>
+              <path d="M173.921 14.2075L169.395 19.0661L156.705 32.6719H147.643L164.859 14.2075L154.972 3.60129H164.033L169.395 9.35794L173.921 14.2075Z" fill="#111111"/>
+              <path d="M206 0L184.823 22.7033L197.477 36.2642H181.429L176.795 31.2979L168.757 22.7033L176.795 14.0997L189.942 0H206Z" fill="#111111"/>
+            </svg>
+          </div>
+          <div class="social-row" aria-label="官方社群">
+            <span class="social-chip" aria-label="Instagram">
+              <img src="./assets/icon-instagram.svg" alt="Instagram">
+            </span>
+            <span class="social-chip" aria-label="LinkedIn">
+              <img src="./assets/icon-linkedin.svg" alt="LinkedIn">
+            </span>
+            <span class="social-chip" aria-label="Threads">
+              <img src="./assets/icon-threads.svg" alt="Threads">
+            </span>
+          </div>
+        </div>
+
+        <div class="header-divider"></div>
+
+        <table class="signature-body" role="presentation" aria-label="EthorX Gmail signature preview">
+          <tr>
+            <td class="main-col">
+              <h1 class="name">王小明</h1>
+              <div class="title">產品經理</div>
+              <div class="meta-block">
+                <div class="brand-name">伊索斯科技有限公司</div>
+                <div class="brand-tax">60631239</div>
+              </div>
+            </td>
+            <td class="contact-col">
+              <div class="contact-list" aria-label="聯絡資訊">
+                <div class="contact-item"><span class="field-label">Mobile:</span>02-1234-5678</div>
+                <div class="contact-item"><span class="field-label">Email:</span>name@ethorx.com</div>
+                <div class="contact-item"><span class="field-label">Website:</span>ethorx.com</div>
+                <div class="contact-item"><span class="field-label">LINE:</span>ethorx.team</div>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="banner-shell">
+        <table class="banner" role="presentation" aria-label="Otlex banner preview">
+          <tr>
+            <td class="banner-copy">
+              <h2 class="banner-title">掌握AI搜尋，從Otlex開始</h2>
+              <p class="banner-text">問題識別 × AI引用追蹤，讓你的品牌更容易被看見。</p>
+              <a class="banner-cta" href="https://otlex.io/" aria-label="免費AI檢測">免費AI檢測</a>
+            </td>
+            <td class="banner-visual">
+              <div class="banner-visual-box">
+                <img src="./assets/otlex-logo.svg" alt="Otlex">
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
